@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { after } from "next/server";
 import OpenAI from "openai";
 import { Message, updateKnowledgeGraph } from "../../../lib/knowledge-graph";
@@ -21,6 +23,11 @@ function isMessage(m: unknown): m is Message {
 }
 
 export async function POST(req: Request) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return new Response("Unauthorized", { status: 401 });
+
+  const userId = session.user.id; // pass this to your memory and graph functions
+
   const body = await req.json().catch(() => null);
   const messages: unknown = body?.messages;
 
